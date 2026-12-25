@@ -2,9 +2,19 @@
 import axios from "axios";
 
 export const getPrices = async () => {
-  const response = await axios.get("https://nerkhara.com/api/v1/latest.json");
+  try {
+    const response = await axios.get(
+      "https://nerkhara.com/api/v1/latest.json",
+      {
+        timeout: 10000,
+      }
+    );
 
-  return response.data.items;
+    return response.data.items;
+  } catch (error) {
+    console.log("Get Prices Error:", error.message);
+    throw error;
+  }
 };
 
 export const selectedPrices = async () => {
@@ -16,6 +26,9 @@ export const selectedPrices = async () => {
     "eur",
     "try",
     "aed",
+    "gbp",
+    "chf",
+    "rub",
     "gold-18k",
     "gold-24k",
     "coin-emami",
@@ -25,7 +38,12 @@ export const selectedPrices = async () => {
     "xau",
     "silver-999",
     "btc",
+    "eth",
+    "doge",
+    "pepe",
   ];
 
-  return prices.filter((item) => selectedIds.includes(item.id));
+  return prices.filter((item) =>
+    selectedIds.includes(item.id)
+  );
 };

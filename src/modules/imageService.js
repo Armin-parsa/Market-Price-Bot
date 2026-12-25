@@ -27,7 +27,7 @@ export const createPriceImage = async (prices) => {
 
   const template = path.join(
     process.cwd(),
-    "src/assets/market-template.webp"
+    "src/assets/market-template.png"
   );
 
   const positions = [
