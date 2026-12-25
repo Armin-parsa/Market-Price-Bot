@@ -1,4 +1,6 @@
+
 import sharp from "sharp";
+import path from "path";
 
 export const createPriceImage = async (prices) => {
   const formatPrice = (price) => {
@@ -7,7 +9,7 @@ export const createPriceImage = async (prices) => {
     }
 
     return new Intl.NumberFormat("fa-IR").format(
-      Math.round(price)
+      Math.round(Number(price))
     );
   };
 
@@ -23,131 +25,88 @@ export const createPriceImage = async (prices) => {
       .replace(/"/g, "&quot;");
   };
 
-  const sections = [
-    {
-      title: "💵 ارزهای خارجی",
-      ids: ["usd", "usdt", "eur", "try", "aed"],
-    },
-    {
-      title: "🥇 طلا و سکه",
-      ids: [
-        "gold-18k",
-        "gold-24k",
-        "coin-emami",
-        "coin-bahar-azadi",
-        "coin-half",
-        "coin-quarter",
-        "xau",
-        "silver-999",
-      ],
-    },
-    {
-      title: "₿ ارزهای دیجیتال",
-      ids: ["btc"],
-    },
+  const template = path.join(
+    process.cwd(),
+    "src/assets/market-template.webp"
+  );
+
+  const positions = [
+    // ارزهای خارجی
+    { id: "usd", x: 650, y: 350 },
+    { id: "usdt", x: 180, y: 350 },
+
+    { id: "eur", x: 650, y: 448 },
+    { id: "try", x: 180, y: 448 },
+
+    { id: "aed", x: 650, y: 546 },
+    { id: "gbp", x: 180, y: 546 },
+
+    { id: "chf", x: 650, y: 644 },
+    { id: "rub", x: 180, y: 644 },
+
+    // طلا و سکه
+    { id: "gold-18k", x: 650, y: 856 },
+    { id: "gold-24k", x: 180, y: 856 },
+
+    { id: "coin-emami", x: 650, y: 954 },
+    { id: "coin-bahar-azadi", x: 180, y: 954 },
+
+    { id: "coin-half", x: 650, y: 1052 },
+    { id: "coin-quarter", x: 180, y: 1052 },
+
+    { id: "xau", x: 650, y: 1150 },
+    { id: "silver-999", x: 180, y: 1150 },
+
+    // ارزهای دیجیتال
+    { id: "btc", x: 650, y: 1362 },
+    { id: "eth", x: 180, y: 1362 },
+
+    { id: "doge", x: 650, y: 1460 },
+    { id: "pepe", x: 180, y: 1460 },
   ];
 
-  const width = 1000;
-  const cardWidth = 430;
-  const cardHeight = 100;
-  const gap = 20;
-
-  let y = 190;
   let content = "";
 
-  sections.forEach((section) => {
-    const sectionPrices = section.ids
-      .map((id) => findPrice(id))
-      .filter((item) => item);
+  positions.forEach((item) => {
+    const data = findPrice(item.id);
 
-    if (sectionPrices.length === 0) return;
+    const price = data
+      ? data.price_irt ?? data.price
+      : null;
 
     content += `
-      <text x="940" y="${y}" text-anchor="end"
-        font-size="30" font-weight="bold" fill="#FBBF24">
-        ${escapeXml(section.title)}
+      <text
+        x="${item.x}"
+        y="${item.y}"
+        text-anchor="end"
+        font-family="Arial"
+        font-size="23"
+        font-weight="bold"
+        fill="#145E5E"
+      >
+        ${escapeXml(formatPrice(price))}
       </text>
     `;
-
-    y += 30;
-
-    sectionPrices.forEach((item, index) => {
-      const column = index % 2;
-      const row = Math.floor(index / 2);
-
-      const x = 60 + column * (cardWidth + gap);
-      const cardY = y + row * (cardHeight + gap);
-
-      const price = item.price_irt ?? item.price;
-      const name = item.name.fa || item.name.en || item.id;
-
-      content += `
-        <rect x="${x}" y="${cardY}"
-          width="${cardWidth}" height="${cardHeight}"
-          rx="18" fill="#1E293B"/>
-
-        <text x="${x + cardWidth - 25}" y="${cardY + 38}"
-          text-anchor="end" font-size="23"
-          fill="#CBD5E1">
-          ${escapeXml(name)}
-        </text>
-
-        <text x="${x + cardWidth - 25}" y="${cardY + 75}"
-          text-anchor="end" font-size="27"
-          font-weight="bold" fill="#FFFFFF">
-          ${escapeXml(formatPrice(price))}
-        </text>
-
-        <text x="${x + 20}" y="${cardY + 75}"
-          font-size="17" fill="#94A3B8">
-          تومان
-        </text>
-      `;
-    });
-
-    const rows = Math.ceil(sectionPrices.length / 2);
-    y += rows * (cardHeight + gap) + 35;
   });
 
-  const height = y + 100;
-
   const svg = `
-    <svg width="${width}" height="${height}"
-      xmlns="http://www.w3.org/2000/svg">
-
-      <rect width="100%" height="100%" fill="#101827"/>
-
-      <text x="500" y="75"
-        text-anchor="middle" font-size="43"
-        font-weight="bold" fill="#FFFFFF">
-        MARKET PRICE
-      </text>
-
-      <text x="500" y="125"
-        text-anchor="middle" font-size="24"
-        fill="#94A3B8">
-        گزارش قیمت لحظه‌ای بازار
-      </text>
-
-      <line x1="60" y1="155" x2="940" y2="155"
-        stroke="#334155" stroke-width="2"/>
-
+    <svg
+      width="1000"
+      height="1700"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       ${content}
-
-      <line x1="60" y1="${height - 75}"
-        x2="940" y2="${height - 75}"
-        stroke="#334155" stroke-width="2"/>
-
-      <text x="500" y="${height - 35}"
-        text-anchor="middle" font-size="20"
-        fill="#94A3B8">
-        بروزرسانی خودکار هر ۱۵ دقیقه
-      </text>
-
     </svg>
   `;
 
-  return await sharp(Buffer.from(svg))
+  return await sharp(template)
+    .composite([
+      {
+        input: Buffer.from(svg),
+        top: 0,
+        left: 0,
+      },
+    ])
     .png()
     .toBuffer();
 };

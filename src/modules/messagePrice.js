@@ -15,18 +15,14 @@ export const createPriceMessage = (prices) => {
   };
 
   const getPriceText = (id) => {
-  const item = findPrice(id);
+    const item = findPrice(id);
 
-  if (!item) return "ناموجود";
+    if (!item) return "ناموجود";
 
-  const price = item.price_irt ?? item.price;
+    const price = item.price_irt ?? item.price;
 
-  if (price === null || price === undefined) {
-    return "ناموجود";
-  }
-
-  return formatPrice(price);
-};
+    return formatPrice(price);
+  };
 
   const getName = (id) => {
     const item = findPrice(id);
@@ -37,7 +33,16 @@ export const createPriceMessage = (prices) => {
   const sections = [
     {
       title: "💵 ارزهای خارجی",
-      ids: ["usd", "usdt", "eur", "try", "aed"],
+      ids: [
+        "usd",
+        "eur",
+        "try",
+        "aed",
+        "usdt",
+        "gbp",
+        "chf",
+        "rub",
+      ],
     },
     {
       title: "🥇 طلا و سکه",
@@ -54,7 +59,12 @@ export const createPriceMessage = (prices) => {
     },
     {
       title: "₿ ارزهای دیجیتال",
-      ids: ["btc"],
+      ids: [
+        "btc",
+        "eth",
+        "doge",
+        "pepe",
+      ],
     },
   ];
 
@@ -72,7 +82,7 @@ export const createPriceMessage = (prices) => {
   });
 
   message += "━━━━━━━━━━━━━━\n";
-  message += "🕒 بروزرسانی خودکار هر ۱۵ دقیقه";
+  message += "🕒 بروزرسانی خودکار هر ۳۰ دقیقه";
 
   return message;
 };

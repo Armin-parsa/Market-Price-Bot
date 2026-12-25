@@ -14,7 +14,7 @@ const sendPrices = async () => {
       process.env.CHANNEL_ID,
       { source: image },
       {
-        caption: "📊 گزارش قیمت بازار | بروزرسانی هر ۱۵ دقیقه",
+        caption: "📊 گزارش قیمت بازار | بروزرسانی هر ۳۰ دقیقه",
       }
     );
 
